@@ -84,3 +84,29 @@ body.dark {
   color: #fff;
   border: 1px solid #444;
 }
+/* Status line under the button */
+#status {
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+#status.error { color: #d93025; }
+#status.warn { color: #b06000; }
+#status.ok { color: #188038; }
+.dark #status.error { color: #ff8a80; }
+.dark #status.warn { color: #ffcc80; }
+.dark #status.ok { color: #81c995; }
+
+#qrContainer canvas,
+#qrContainer img {
+  margin: 0 auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

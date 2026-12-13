@@ -4,16 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Code Generator</title>
+  <meta name="description" content="Free QR code generator: turn any text or URL into a QR code, pick a colour and size, and download it as PNG." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <h1>QR Code Generator</h1>
 
-    <input type="text" id="qrText" placeholder="Enter text or URL" />
+    <label for="qrText" class="visually-hidden">Text or URL</label>
+    <input type="text" id="qrText" placeholder="Enter text or URL" autocomplete="off" />
 
     <div class="options">
-      <label>Size:</label>
+      <label for="qrSize">Size:</label>
       <select id="qrSize">
         <option value="150">150x150</option>
         <option value="200" selected>200x200</option>
@@ -21,23 +23,26 @@
         <option value="300">300x300</option>
       </select>
 
-      <label>Color:</label>
+      <label for="qrColor">Color:</label>
       <input type="color" id="qrColor" value="#000000" />
     </div>
 
     <button id="generateBtn">Generate QR Code</button>
 
-    <div id="qrContainer"></div>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div id="qrContainer" aria-label="Generated QR code"></div>
 
     <div class="actions">
       <a id="downloadLink" style="display:none;" download="qrcode.png">Download QR Code</a>
       <button id="copyBase64Btn" style="display:none;">Copy as Base64</button>
     </div>
 
-    <button id="toggleDarkMode">🌙 Toggle Dark Mode</button>
+    <button id="toggleDarkMode" aria-pressed="false">🌙 Toggle Dark Mode</button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="qr-utils.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

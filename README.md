@@ -1,67 +1,60 @@
-# 🧩 QR Code Generator
+# QR Code Generator
 
-A modern **QR Code Generator web app** built with HTML, CSS, and JavaScript.  
-It lets users create custom QR codes instantly — with support for **dark mode**, **color and size customization**, and **Base64 copy**.
+[![tests](https://github.com/razwanabdullah/qr-code-generator/actions/workflows/tests.yml/badge.svg)](https://github.com/razwanabdullah/qr-code-generator/actions/workflows/tests.yml)
+![Vanilla JS](https://img.shields.io/badge/vanilla-JS-f7df1e)
+![Playwright](https://img.shields.io/badge/tested%20with-Playwright-2ead33)
 
----
+Turn any text or URL into a QR code, pick a colour and size, and download it as a PNG. Plain HTML,
+CSS and JavaScript, with no build step.
 
-## 🚀 Live Demo
-🔗 [View it on GitHub Pages](https://github.com/razwanabdullah/qr-code-generator)  
+**Live demo:** [razwanabdullah.github.io/qr-code-generator](https://razwanabdullah.github.io/qr-code-generator/)
 
+![QR Code Generator](docs/screenshot.png)
 
----
+## Features
+- Generate a QR code from text or a URL (button or Enter key)
+- Choose the colour and size (150 to 300 px)
+- Download as PNG with a readable file name, or copy it as a Base64 data URL
+- Full UTF-8 support, including Bangla, accents and emoji
+- Warns when a colour is too pale for phones to scan (WCAG contrast below 3:1)
+- Dark mode, labelled form controls and an accessible status line instead of pop-up alerts
 
-## ✨ Features
-- ⚡ Generate QR codes instantly from any text or URL  
-- 🎨 Choose your own QR color  
-- 📏 Select different QR code sizes  
-- 🌙 Toggle dark mode for better viewing  
-- 📋 Copy the QR code as a Base64 image  
-- 💾 Download QR code as PNG  
+## Tests
+Every push runs two layers of tests in GitHub Actions:
 
----
+- **Unit** (`node --test`, no dependencies): colour parsing, WCAG contrast, input limits
+  (QR capacity is 1,273 bytes at error correction H, counted in bytes, not characters) and file names.
+- **Browser** (Playwright + Chromium): types text, generates the code, then **decodes the
+  downloaded PNG with [jsQR](https://github.com/cozmo/jsQR)** and checks it matches the input
+  exactly. Also covers size, emoji and Bangla text, empty input, the pale-colour warning, the
+  clipboard copy and dark mode.
 
-## 🧱 Tech Stack
-- **HTML5** – Structure  
-- **CSS3** – Styling and Dark Mode  
-- **JavaScript (Vanilla JS)** – Functionality  
-- **QRCode.js** – Library used for generating QR codes  
+```
+npm install
+npx playwright install chromium
+npm test
+```
 
----
+### A bug the tests found
+The decode check showed that the published `qrcodejs` 1.0.0 build produced unreadable codes for
+mixed text such as `বাংলা QR ✓`: everything after the first non-ASCII character came out wrong.
+Its minified loop reuses one byte array for every character, so stale bytes leak into later ones.
+The library is now served from `vendor/` with its UTF-8 step replaced by the browser's
+`TextEncoder` (details in [vendor/README.md](vendor/README.md)), and two tests stop it coming back.
 
-## 📂 Project Structure
+## Project structure
+```
+index.html          Page and form
+style.css           Light and dark themes
+script.js           UI: generate, download, copy, status messages
+qr-utils.js         Pure helpers (contrast, validation, file names), shared with the unit tests
+vendor/qrcode.js    QRCode.js 1.0.0 (MIT) with a UTF-8 fix
+tests/unit/         Node unit tests
+tests/e2e/          Playwright browser tests
+```
 
-qr-code-generator/
-│
-├── index.html # Main HTML file
-├── style.css # Styling (light & dark mode)
-└── script.js # Logic for QR generation
+## Run locally
+Open `index.html` in a browser. Nothing to install.
 
-
----
-
-## 🧑‍💻 How to Use
-1. Clone or download this repository  
-2. Open `index.html` in any browser  
-3. Type any text or URL  
-4. Adjust color/size and click **Generate QR Code**  
-5. Download or copy the generated QR code  
-
----
-
-## 🌍 Deployment
-This app can be hosted for free using **GitHub Pages**:
-1. Go to your repository → **Settings → Pages**
-2. Under *Branch*, select `main` and click **Save**
-3. Your site will be live at:  
-https://yourusername.github.io/qr-code-generator/
-
-## 👨‍💻 Author
-**Razwan Abdullah**  
-💼 Project Manager | 💡 Tech & Digital Solutions Enthusiast  
-🔗 [LinkedIn](www.linkedin.com/in/razwan-abdullah) | [GitHub](https://github.com/razwanabdullah)
-
----
-
-⭐ **If you like this project, please give it a star on GitHub!**
-
+## Author
+**Razwan Abdullah** · [Portfolio](https://razwanabdullah.github.io) · [LinkedIn](https://www.linkedin.com/in/razwan-abdullah/) · [GitHub](https://github.com/razwanabdullah)

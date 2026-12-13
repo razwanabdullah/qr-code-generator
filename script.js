@@ -1,51 +1,75 @@
 const generateBtn = document.getElementById("generateBtn");
+const qrText = document.getElementById("qrText");
 const qrContainer = document.getElementById("qrContainer");
 const downloadLink = document.getElementById("downloadLink");
 const copyBase64Btn = document.getElementById("copyBase64Btn");
 const toggleDarkMode = document.getElementById("toggleDarkMode");
+const statusEl = document.getElementById("status");
 
-generateBtn.addEventListener("click", () => {
-  const qrText = document.getElementById("qrText").value.trim();
-  const qrSize = parseInt(document.getElementById("qrSize").value);
-  const qrColor = document.getElementById("qrColor").value;
+function showStatus(message, kind) {
+  statusEl.textContent = message;
+  statusEl.className = kind || "";
+}
+
+function generate() {
+  const text = qrText.value.trim();
+  const size = parseInt(document.getElementById("qrSize").value, 10);
+  const color = document.getElementById("qrColor").value;
 
   qrContainer.innerHTML = "";
   downloadLink.style.display = "none";
   copyBase64Btn.style.display = "none";
 
-  if (!qrText) {
-    alert("Please enter text or URL");
+  const error = QRUtils.validateText(text);
+  if (error) {
+    showStatus(error, "error");
+    qrText.focus();
     return;
   }
 
-  // Generate QR Code
-  const qrCode = new QRCode(qrContainer, {
-    text: qrText,
-    width: qrSize,
-    height: qrSize,
-    colorDark: qrColor,
+  new QRCode(qrContainer, {
+    text,
+    width: size,
+    height: size,
+    colorDark: color,
     colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H
+    correctLevel: QRCode.CorrectLevel.H,
   });
 
-  // Wait for image to render before enabling download/copy
-  setTimeout(() => {
-    const img = qrContainer.querySelector("img");
-    if (img) {
-      downloadLink.href = img.src;
-      downloadLink.style.display = "block";
-      copyBase64Btn.style.display = "inline-block";
+  // QRCode.js draws to a canvas synchronously, so read the PNG straight from it
+  // (no waiting for the <img> it creates).
+  const canvas = qrContainer.querySelector("canvas");
+  const dataUrl = canvas ? canvas.toDataURL("image/png") : qrContainer.querySelector("img")?.src;
+  if (!dataUrl) {
+    showStatus("Sorry, the QR code couldn't be drawn in this browser.", "error");
+    return;
+  }
 
-      copyBase64Btn.onclick = () => {
-        navigator.clipboard.writeText(img.src).then(() => {
-          alert("Base64 copied to clipboard!");
-        });
-      };
-    }
-  }, 300);
+  downloadLink.href = dataUrl;
+  downloadLink.download = QRUtils.fileNameFor(text);
+  downloadLink.style.display = "block";
+  copyBase64Btn.style.display = "inline-block";
+  copyBase64Btn.onclick = () => {
+    navigator.clipboard.writeText(dataUrl).then(
+      () => showStatus("Base64 image copied to the clipboard.", "ok"),
+      () => showStatus("Couldn't copy. Your browser blocked clipboard access.", "error"),
+    );
+  };
+
+  if (QRUtils.isHardToScan(color)) {
+    showStatus("This colour is very light, so phones may not scan it. Try a darker colour.", "warn");
+  } else {
+    showStatus("QR code ready.", "ok");
+  }
+}
+
+generateBtn.addEventListener("click", generate);
+qrText.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") generate();
 });
 
 // 🌙 Dark Mode Toggle
 toggleDarkMode.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
+  const dark = document.body.classList.toggle("dark");
+  toggleDarkMode.setAttribute("aria-pressed", String(dark));
 });
