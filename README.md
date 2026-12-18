@@ -56,5 +56,9 @@ tests/e2e/          Playwright browser tests
 ## Run locally
 Open `index.html` in a browser. Nothing to install.
 
+## Licence
+
+MIT. See [LICENSE](LICENSE). The bundled QRCode.js is also MIT ([vendor/LICENSE-qrcodejs](vendor/LICENSE-qrcodejs)).
+
 ## Author
 **Razwan Abdullah** · [Portfolio](https://razwanabdullah.github.io) · [LinkedIn](https://www.linkedin.com/in/razwan-abdullah/) · [GitHub](https://github.com/razwanabdullah)
