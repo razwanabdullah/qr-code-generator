@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseHex, contrastRatio, isHardToScan, validateText, fileNameFor } = require("../../qr-utils.js");
+const { parseHex, contrastRatio, isHardToScan, scanIssue, validateText, fileNameFor } = require("../../qr-utils.js");
 
 test("parseHex reads 3- and 6-digit colours", () => {
   assert.deepEqual(parseHex("#000000"), { r: 0, g: 0, b: 0 });
@@ -22,6 +22,21 @@ test("pale colours are flagged as hard to scan", () => {
   assert.equal(isHardToScan("#ffeb3b"), true); // yellow on white
   assert.equal(isHardToScan("#dddddd"), true);
   assert.equal(isHardToScan("not-a-colour"), true);
+});
+
+test("isHardToScan checks the chosen background too", () => {
+  assert.equal(isHardToScan("#000000", "#1a1a1a"), true); // black on near-black
+  assert.equal(isHardToScan("#000000", "#ffeb3b"), false); // black on yellow is fine
+  assert.equal(isHardToScan("#000000", "nope"), true);
+});
+
+test("scanIssue explains what makes a colour pair risky", () => {
+  assert.equal(scanIssue("#000000", "#ffffff"), "");
+  assert.equal(scanIssue("#000000"), ""); // white background by default
+  assert.equal(scanIssue("#dddddd", "#ffffff"), "low-contrast");
+  assert.equal(scanIssue("#ffffff", "#000000"), "inverted");
+  assert.equal(scanIssue("#1a73e8", "#fffde7"), "");
+  assert.equal(scanIssue("red", "#ffffff"), "invalid");
 });
 
 test("validateText rejects empty and oversized input", () => {
