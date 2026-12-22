@@ -15,6 +15,7 @@ function generate() {
   const text = qrText.value.trim();
   const size = parseInt(document.getElementById("qrSize").value, 10);
   const color = document.getElementById("qrColor").value;
+  const background = document.getElementById("qrBackground").value;
 
   qrContainer.innerHTML = "";
   downloadLink.style.display = "none";
@@ -32,7 +33,7 @@ function generate() {
     width: size,
     height: size,
     colorDark: color,
-    colorLight: "#ffffff",
+    colorLight: background,
     correctLevel: QRCode.CorrectLevel.H,
   });
 
@@ -56,8 +57,11 @@ function generate() {
     );
   };
 
-  if (QRUtils.isHardToScan(color)) {
-    showStatus("This colour is very light, so phones may not scan it. Try a darker colour.", "warn");
+  const issue = QRUtils.scanIssue(color, background);
+  if (issue === "low-contrast" || issue === "invalid") {
+    showStatus("The code and background are too close in colour, so phones may not scan it. Try a darker code or a lighter background.", "warn");
+  } else if (issue === "inverted") {
+    showStatus("The code is lighter than its background. Some phone scanners can't read inverted codes, so test it before printing.", "warn");
   } else {
     showStatus("QR code ready.", "ok");
   }

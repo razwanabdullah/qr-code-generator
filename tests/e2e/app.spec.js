@@ -66,6 +66,29 @@ test("warns when the colour is too pale to scan reliably", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("may not scan");
 });
 
+test("uses the chosen background colour and still scans", async ({ page }) => {
+  await page.locator("#qrBackground").fill("#fff3c4");
+  await page.getByLabel("Text or URL").fill("custom background");
+  await page.getByRole("button", { name: "Generate QR Code" }).click();
+  await expect(page.getByRole("status")).toHaveText("QR code ready.");
+  const href = await page.getByRole("link", { name: "Download QR Code" }).getAttribute("href");
+  const png = PNG.sync.read(Buffer.from(href.split(",")[1], "base64"));
+  // Light modules are drawn in the chosen colour; no pure white is left over.
+  const colours = new Set();
+  for (let i = 0; i < png.data.length; i += 4) colours.add(`${png.data[i]},${png.data[i + 1]},${png.data[i + 2]}`);
+  expect(colours.has("255,243,196")).toBe(true);
+  expect(colours.has("255,255,255")).toBe(false);
+  expect(decode(href).text).toBe("custom background");
+});
+
+test("warns about inverted codes (light on dark)", async ({ page }) => {
+  await page.locator("#qrColor").fill("#ffffff");
+  await page.locator("#qrBackground").fill("#000000");
+  await page.getByLabel("Text or URL").fill("inverted");
+  await page.getByRole("button", { name: "Generate QR Code" }).click();
+  await expect(page.getByRole("status")).toContainText("lighter than its background");
+});
+
 test("copies the Base64 image to the clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByLabel("Text or URL").fill("copy me");

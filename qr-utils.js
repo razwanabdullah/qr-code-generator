@@ -29,8 +29,25 @@
    * contrast ratio we warn the user before they print or share the code.
    */
   function isHardToScan(color, background) {
-    if (!parseHex(color)) return true;
-    return contrastRatio(color, background || "#ffffff") < 3;
+    var bg = background || "#ffffff";
+    if (!parseHex(color) || !parseHex(bg)) return true;
+    return contrastRatio(color, bg) < 3;
+  }
+
+  /**
+   * What, if anything, makes this colour pair risky to scan:
+   *  "invalid"      - a colour isn't a hex value
+   *  "low-contrast" - contrast below 3:1 (see isHardToScan)
+   *  "inverted"     - code lighter than its background; many phone scanners
+   *                   only read dark modules on a light background
+   *  ""             - fine
+   */
+  function scanIssue(color, background) {
+    var bg = background || "#ffffff";
+    if (!parseHex(color) || !parseHex(bg)) return "invalid";
+    if (contrastRatio(color, bg) < 3) return "low-contrast";
+    if (luminance(parseHex(color)) > luminance(parseHex(bg))) return "inverted";
+    return "";
   }
 
   /** Validate the text box. Returns an error message, or "" when it's fine. */
@@ -53,7 +70,7 @@
     return "qrcode" + (slug ? "-" + slug : "") + ".png";
   }
 
-  var api = { parseHex: parseHex, contrastRatio: contrastRatio, isHardToScan: isHardToScan, validateText: validateText, fileNameFor: fileNameFor };
+  var api = { parseHex: parseHex, contrastRatio: contrastRatio, isHardToScan: isHardToScan, scanIssue: scanIssue, validateText: validateText, fileNameFor: fileNameFor };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.QRUtils = api;
 })(this);

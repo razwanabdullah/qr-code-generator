@@ -13,10 +13,10 @@ CSS and JavaScript, with no build step.
 
 ## Features
 - Generate a QR code from text or a URL (button or Enter key)
-- Choose the colour and size (150 to 300 px)
+- Choose the code colour, background colour and size (150 to 300 px)
 - Download as PNG with a readable file name, or copy it as a Base64 data URL
 - Full UTF-8 support, including Bangla, accents and emoji
-- Warns when a colour is too pale for phones to scan (WCAG contrast below 3:1)
+- Warns when the code and background contrast too little for phones to scan (WCAG below 3:1), or when the code is inverted (light on dark), which many scanners can't read
 - Dark mode, labelled form controls and an accessible status line instead of pop-up alerts
 
 ## Tests
@@ -26,7 +26,7 @@ Every push runs two layers of tests in GitHub Actions:
   (QR capacity is 1,273 bytes at error correction H, counted in bytes, not characters) and file names.
 - **Browser** (Playwright + Chromium): types text, generates the code, then **decodes the
   downloaded PNG with [jsQR](https://github.com/cozmo/jsQR)** and checks it matches the input
-  exactly. Also covers size, emoji and Bangla text, empty input, the pale-colour warning, the
+  exactly. Also covers size, emoji and Bangla text, empty input, the pale-colour and inverted-code warnings, a custom background colour, the
   clipboard copy and dark mode.
 
 ```
